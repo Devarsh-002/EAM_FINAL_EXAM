@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Reservation • Saved</title>
+
+  <style>
+    :root{
+      /* same palette & tokens as reservation_form.html */
+      --bg: #f8fafc;
+      --glass: rgba(255,255,255,.75);
+      --border: #e5e7eb;
+      --muted: #6b7280;
+      --text: #0b1220;
+      --brand: #2563eb;
+      --brand-600:#1d4ed8;
+      --ring: rgba(37,99,235,.18);
+      --error:#ef4444;
+      --radius: 18px;
+      --shadow: 0 30px 70px rgba(2,6,23,.10), 0 1px 0 rgba(2,6,23,.06);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      background:
+        linear-gradient(180deg, rgba(248,250,252,.82), rgba(248,250,252,.90)),
+        url('/plane.jpeg') center/cover no-repeat fixed;
+      display:flex; align-items:flex-start; justify-content:center; padding:56px 24px;
+    }
+    .container{ width:min(1100px,100%); display:grid; gap:18px }
+    .page-title{ margin:0; font-size:clamp(24px,3.2vw,34px); font-weight:800; text-align:center }
+
+    .card{
+      border-radius:var(--radius); background:var(--glass);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border:1px solid rgba(255,255,255,.6); box-shadow:var(--shadow); overflow:hidden;
+    }
+    .hd{ padding:18px 22px; border-bottom:1px dashed var(--border); display:flex; justify-content:space-between; align-items:center; gap:12px }
+    .bd{ padding:18px 22px }
+
+    .grid{ display:grid; grid-template-columns: 1.1fr .9fr; gap:18px }
+    @media (max-width: 980px){ .grid{ grid-template-columns:1fr } }
+
+    .btn{
+      appearance:none; border:0; border-radius:12px; padding:10px 16px; font-weight:700; cursor:pointer;
+      background:var(--brand); color:#fff; box-shadow:0 8px 18px var(--ring); transition:transform .12s, background .12s;
+    }
+    .btn:hover{ background:var(--brand-600); transform:translateY(-1px) }
+    .btn.secondary{ background:#eef2ff; color:#111827; box-shadow:none }
+    .btn.small{ padding:8px 12px; border-radius:10px; font-size:12px }
+    .btn.danger{
+      background:#ef4444; box-shadow:0 8px 18px rgba(239,68,68,.18)
+    }
+    .btn.danger:hover{ background:#dc2626 }
+    pre.json{
+      margin:0; padding:16px; border-radius:12px; background:#0b1220; color:#e6f0ff;
+      border:1px solid rgba(2,6,23,.15); font-size:13.5px; line-height:1.45; overflow:auto;
+    }
+
+    .list{ display:grid; gap:12px }
+    .item{
+      display:flex; align-items:center; justify-content:space-between; gap:14px;
+      padding:12px 14px; border:1px solid var(--border); border-radius:12px; background:#fff;
+    }
+    .left{ display:flex; align-items:center; gap:12px }
+    .flight{
+      display:inline-flex; align-items:center; padding:6px 10px; border-radius:10px;
+      background:#eef2ff; color:#111827; font-weight:700; border:1px solid #dbe1ff;
+    }
+    .grow{ display:grid }
+    .route{ font-weight:700 }
+    .muted{ color:var(--muted); font-size:12px }
+
+    a.link{ color:#0b1220; text-decoration:none; font-weight:600 }
+    a.link:hover{ text-decoration:underline }
+
+    #editModal[hidden]{ display:none }
+    #editModal{
+      position:fixed; inset:0; display:grid; place-items:center; background:rgba(2,6,23,.35); z-index:50;
+      padding:16px;
+    }
+    .modal-card{
+      width:min(760px,100%); border-radius:14px; background:#fff; color:#0b1220;
+      box-shadow:0 30px 70px rgba(2,6,23,.20); overflow:hidden; border:1px solid var(--border);
+    }
+    .modal-hd{ padding:14px 16px; border-bottom:1px dashed var(--border); display:flex; justify-content:space-between; align-items:center }
+    .modal-bd{ padding:16px }
+    .modal-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px }
+    @media (max-width: 720px){ .modal-grid{ grid-template-columns:1fr } }
+    .modal-bd label{ font-size:12px; font-weight:700; color:#334155; display:block; margin:2px 2px 6px }
+    .modal-bd input, .modal-bd select{
+      width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; outline:0; background:#fff;
+      transition:border .15s, box-shadow .15s;
+    }
+    .modal-bd input:focus, .modal-bd select:focus{
+      border-color:var(--brand); box-shadow:0 0 0 4px var(--ring)
+    }
+    .modal-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:12px }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1 class="page-title">Reservation Saved</h1>
+
+  <div class="grid">
+    <section class="card">
+      <div class="hd">
+        <strong>Saved Payload</strong>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn secondary small" th:href="@{/reservations/new}">Create another</a>
+          <a class="btn small" th:href="@{/}">Home</a>
+        </div>
+      </div>
+      <div class="bd">
+        <pre class="json" th:text="${json}">
+{
+  "id": "...",
+  "flightNumber": "...",
+  "customer": { ... }
+}
+        </pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="hd">
+        <strong>All Reservations</strong>
+        <a class="link" th:href="@{/reservations/new}">Create another</a>
+      </div>
+      <div class="bd">
+        <div class="list">
+          <div class="item" th:each="r : ${reservations}" th:attr="data-id=${r.id}">
+            <div class="left">
+              <span class="flight" th:text="${r.flightNumber}">HA123</span>
+              <div class="grow">
+                <div class="route" th:text="${r.origin} + ' → ' + ${r.destination}">YYZ → SFO</div>
+                <div class="muted" th:text="${r.id}">id</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn secondary small js-edit" th:attr="data-id=${r.id}">Edit</button>
+              <button class="btn danger small js-delete" th:attr="data-id=${r.id}">Delete</button>
+              <a class="btn secondary small" th:href="@{'/api/reservations/' + ${r.id}}" target="_blank">View JSON</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="editModal" hidden>
+  <div class="modal-card">
+    <div class="modal-hd">
+      <strong>Edit Reservation</strong>
+      <button id="closeModal" type="button" class="btn secondary small">Close</button>
+    </div>
+    <form id="editForm" class="modal-bd" novalidate>
+      
+      <div class="modal-actions">
+        <button type="submit" class="btn">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (s,p=document)=>p.querySelector(s);
+  const $$ = (s,p=document)=>Array.from(p.querySelectorAll(s));
+
+  const modal = $('#editModal');
+  const form  = $('#editForm');
+
+  function opt(current, val){
+    return `<option ${current===val ? 'selected' : ''} value="${val}">${val}</option>`;
+    }
+
+  async function openEditor(id){
+    const res = await fetch(`/api/reservations/${id}`);
+    if(!res.ok){ alert('Failed to load reservation'); return; }
+    const r = await res.json();
+
+    form.dataset.id = id;
+    form.innerHTML = `
+      <div class="modal-grid">
+        <div>
+          <label>Flight #</label>
+          <input name="flightNumber" value="${r.flightNumber ?? ''}" />
+        </div>
+        <div>
+          <label>Class</label>
+          <select name="classType">
+            ${opt(r.classType,'Economy')}
+            ${opt(r.classType,'Premium Economy')}
+            ${opt(r.classType,'Business')}
+            ${opt(r.classType,'First')}
+          </select>
+        </div>
+
+        <div>
+          <label>Origin</label>
+          <input name="origin" value="${r.origin ?? ''}" />
+        </div>
+        <div>
+          <label>Destination</label>
+          <input name="destination" value="${r.destination ?? ''}" />
+        </div>
+
+        <div>
+          <label>Passengers</label>
+          <input type="number" min="1" name="passengers" value="${r.passengers ?? 1}" />
+        </div>
+        <div>
+          <label>Date</label>
+          <input type="date" name="travelDate" value="${(r.travelDate ?? '').slice(0,10)}" />
+        </div>
+        <div>
+          <label>Time</label>
+          <input type="time" name="travelTime" value="${r.travelTime ?? ''}" />
+        </div>
+
+        <div>
+          <label>First Name</label>
+          <input name="customer.firstName" value="${r.customer?.firstName ?? ''}" />
+        </div>
+        <div>
+          <label>Last Name</label>
+          <input name="customer.lastName" value="${r.customer?.lastName ?? ''}" />
+        </div>
+        <div>
+          <label>Email</label>
+          <input name="customer.email" value="${r.customer?.email ?? ''}" />
+        </div>
+        <div>
+          <label>Phone</label>
+          <input name="customer.phone" value="${r.customer?.phone ?? ''}" />
+        </div>
+
+        <div>
+          <label>Pay Method</label>
+          <input name="payment.method" value="${r.payment?.method ?? ''}" />
+        </div>
+        <div>
+          <label>Pay Amount</label>
+          <input type="number" min="0" step="0.01" name="payment.amount" value="${r.payment?.amount ?? 0}" />
+        </div>
+        <div>
+          <label>Status</label>
+          <select name="payment.status">
+            ${opt(r.payment?.status,'Paid')}
+            ${opt(r.payment?.status,'Pending')}
+            ${opt(r.payment?.status,'Failed')}
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="submit" class="btn">Save Changes</button>
+      </div>
+    `;
+    modal.hidden = false;
+  }
+
+  function serialize(formEl){
+    const d = Object.fromEntries(new FormData(formEl).entries());
+    return {
+      flightNumber: d['flightNumber'] || '',
+      classType: d['classType'] || '',
+      origin: d['origin'] || '',
+      destination: d['destination'] || '',
+      passengers: +(d['passengers'] || 1),
+      travelDate: d['travelDate'] || null,
+      travelTime: d['travelTime'] || null,
+      customer: {
+        firstName: d['customer.firstName'] || '',
+        lastName:  d['customer.lastName']  || '',
+        email:     d['customer.email']     || '',
+        phone:     d['customer.phone']     || ''
+      },
+      payment: {
+        method: d['payment.method'] || '',
+        amount: +(d['payment.amount'] || 0),
+        status: d['payment.status'] || ''
+      }
+    };
+  }
+
+  $$('.js-edit').forEach(btn => btn.addEventListener('click', e => openEditor(e.currentTarget.dataset.id)));
+
+  $$('.js-delete').forEach(btn => btn.addEventListener('click', async (e) => {
+    const id = e.currentTarget.dataset.id;
+    if(!confirm('Delete this reservation?')) return;
+    const res = await fetch(`/api/reservations/${id}`, { method:'DELETE' });
+    if(res.ok){
+      const row = document.querySelector(`.item[data-id="${id}"]`);
+      row?.parentNode?.removeChild(row);
+    }else{
+      alert('Delete failed');
+    }
+  }));
+
+ 
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = form.dataset.id;
+    const payload = serialize(form);
+    const res = await fetch(`/api/reservations/${id}`, {
+      method:'PUT',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if(res.ok){
+      const updated = await res.json();
+      const row = document.querySelector(`.item[data-id="${id}"]`);
+      if(row){
+        row.querySelector('.flight').textContent = updated.flightNumber;
+        row.querySelector('.route').textContent = `${updated.origin} → ${updated.destination}`;
+      }
+      modal.hidden = true;
+    }else{
+      alert('Update failed');
+    }
+  });
+
+  $('#closeModal').addEventListener('click', ()=> modal.hidden = true);
+  $('#editModal').addEventListener('click', (e)=> { if(e.target.id === 'editModal') modal.hidden = true; });
+})();
+</script>
+
+</body>
+</html>

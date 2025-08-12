@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Reservation </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+  <style>
+    :root{
+      --bg: #f8fafc;
+      --glass: rgba(255,255,255,.75);
+      --border: #e5e7eb;
+      --muted: #6b7280;
+      --text: #0b1220;
+      --brand: #2563eb;
+      --brand-600:#1d4ed8;
+      --ring: rgba(37,99,235,.18);
+      --error:#ef4444;
+      --radius: 18px;
+      --shadow: 0 30px 70px rgba(2,6,23,.10), 0 1px 0 rgba(2,6,23,.06);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      background:
+        linear-gradient(180deg, rgba(248,250,252,.82), rgba(248,250,252,.90)),
+        url('/plane.jpeg') center/cover no-repeat fixed;
+      display:flex; align-items:flex-start; justify-content:center; padding:56px 24px;
+    }
+    .card{
+      width:min(980px,100%); border-radius:var(--radius); background:var(--glass);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border:1px solid rgba(255,255,255,.6); box-shadow:var(--shadow); overflow:hidden;
+    }
+    .header{padding:26px 28px 10px}
+    .title{margin:0; font-size:clamp(24px,3.2vw,34px); text-align:center; letter-spacing:.2px}
+    form{padding:14px 28px 24px}
+    .row{
+      display:grid; grid-template-columns:230px 1fr; gap:14px 18px; align-items:center;
+      padding:10px 0; border-bottom:1px dashed var(--border);
+    }
+    .row:last-child{border-bottom:0}
+    label{font-weight:600}
+    .hint{color:var(--muted); font-size:12px}
+    input, select{
+      width:100%; padding:12px 14px; border:1px solid var(--border); border-radius:12px; background:#fff;
+      outline:0; transition:border .15s, box-shadow .15s;
+    }
+    input:focus, select:focus{border-color:var(--brand); box-shadow:0 0 0 4px var(--ring)}
+    .group-2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    .actions{display:flex; justify-content:flex-end; gap:12px; padding-top:16px}
+    .btn{
+      appearance:none; border:0; border-radius:12px; padding:10px 18px; font-weight:700; cursor:pointer;
+      background:var(--brand); color:#fff; box-shadow:0 8px 18px var(--ring); transition:transform .12s;
+    }
+    .btn:hover{background:var(--brand-600); transform:translateY(-1px)}
+    .btn.secondary{background:#eef2ff; color:#111827; box-shadow:none}
+    .error{color:var(--error); font-size:12px; margin-top:6px}
+    @media (max-width: 820px){
+      .row{grid-template-columns:1fr; align-items:stretch}
+      .group-2{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header">
+    <h1 class="title">Fill your Details</h1>
+  </div>
+
+  <form th:action="@{/reservations}" th:object="${reservation}" method="post" novalidate>
+   
+    <div class="row">
+      <label>First Name</label>
+      <div>
+        <input th:field="*{customer.firstName}" placeholder="First name"/>
+        <div class="error" th:if="${#fields.hasErrors('customer.firstName')}" th:errors="*{customer.firstName}">Err</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Last Name</label>
+      <div>
+        <input th:field="*{customer.lastName}" placeholder="Last name"/>
+        <div class="error" th:if="${#fields.hasErrors('customer.lastName')}" th:errors="*{customer.lastName}">Err</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Phone Number</label>
+      <div>
+        <input th:field="*{customer.phone}" placeholder="+1-555-123-4567"/>
+        <div class="error" th:if="${#fields.hasErrors('customer.phone')}" th:errors="*{customer.phone}">Err</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Email</label>
+      <div>
+        <input th:field="*{customer.email}" placeholder="you@example.com"/>
+        <div class="error" th:if="${#fields.hasErrors('customer.email')}" th:errors="*{customer.email}">Err</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>No. Of Passengers</label>
+      <div>
+        <input type="number" min="1" th:field="*{passengers}" />
+        <div class="error" th:if="${#fields.hasErrors('passengers')}" th:errors="*{passengers}">Err</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Select Your Class</label>
+      <div>
+        <select th:field="*{classType}">
+          <option value="">-- Select --</option>
+          <option value="Economy">Economy</option>
+          <option value="Premium Economy">Premium Economy</option>
+          <option value="Business">Business</option>
+          <option value="First">First</option>
+        </select>
+        <div class="error" th:if="${#fields.hasErrors('classType')}" th:errors="*{classType}">Err</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Flight #</label>
+      <div>
+        <input th:field="*{flightNumber}" placeholder="HA123"/>
+        <div class="error" th:if="${#fields.hasErrors('flightNumber')}" th:errors="*{flightNumber}">Err</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Origin</label>
+      <div>
+        <input th:field="*{origin}" placeholder="YYZ"/>
+        <div class="error" th:if="${#fields.hasErrors('origin')}" th:errors="*{origin}">Err</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Destination</label>
+      <div>
+        <input th:field="*{destination}" placeholder="SFO"/>
+        <div class="error" th:if="${#fields.hasErrors('destination')}" th:errors="*{destination}">Err</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Date of Departing</label>
+      <div>
+        <input type="date" th:field="*{travelDate}" />
+        <div class="error" th:if="${#fields.hasErrors('travelDate')}" th:errors="*{travelDate}">Err</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Time</label>
+      <div>
+        <input type="time" th:field="*{travelTime}" />
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Payment</label>
+      <div class="group-2">
+        <input th:field="*{payment.method}" placeholder="CARD / CASH "/>
+        <div>
+          <input type="number" step="0.01" min="0" th:field="*{payment.amount}" placeholder="Amount"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>Payment Status</label>
+      <div>
+        <select th:field="*{payment.status}">
+          <option value="">-- Select --</option>
+          <option value="Paid">Paid</option>
+          <option value="Pending">Pending</option>
+          <option value="Failed">Failed</option>
+        </select>
+        <div class="error" th:if="${#fields.hasErrors('payment.status')}" th:errors="*{payment.status}">Err</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a th:href="@{/}" class="btn secondary" role="button">Cancel</a>
+      <button type="submit" class="btn">Next</button>
+    </div>
+  </form>
+</div>
+
+</body>
+</html>
